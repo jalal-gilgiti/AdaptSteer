@@ -17,6 +17,7 @@ Target: workload < 2547.7s  |  P90 < 5.7s
 Output → results_v2/
 """
 
+import ast
 import os, re, sys, time, warnings
 import numpy as np
 import pandas as pd
@@ -55,9 +56,9 @@ POSTGRES  = {"workload": 8134.7, "p90": 19.6}
 OPTIMAL   = {"workload": 1064.1, "p90":  3.4}
 
 ENCODER_PATHS = {
-    "AdaSteer-C": "encoders/encoder_all-mpnet-base-v2_v1",
-    "AdaSteer-R": "encoders/encoder_reptile_mpnet_v4",
-    "AdaSteer-O": "adasteer_encoder",
+    "AdaSteer-C": "encoders/adaptsteer_c",
+    "AdaSteer-R": "encoders/adaptsteer_r",
+    "AdaSteer-O": "encoders/adaptsteer_oracle",
 }
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -77,9 +78,9 @@ print(f"Target  : workload < {LLMSTEER['workload']}s  |  P90 < {LLMSTEER['p90']}
 banner("[1/7] Loading data")
 
 job_df = pd.read_csv("data/job.csv",
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 ceb_df = pd.read_csv("data/ceb.csv",
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 data   = pd.concat([job_df, ceb_df]).reset_index(drop=True)
 data["mean_runtime"] = data["runtime_list"].apply(np.mean)
 data["sql"]          = data["sql"].str.strip("\n")

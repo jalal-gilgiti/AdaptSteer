@@ -43,9 +43,9 @@ class Config:
     JOB_PATH             = "stage1_triplets_JOB.csv"  # never used in training
 
     # ── Model paths ──────────────────────────────────────────
-    CONTRASTIVE_CEB_PATH = "encoders/encoder_all-mpnet-base-v2_v1"
-    ORACLE_PATH          = "adasteer_encoder"           # CEB+JOB reference
-    REPTILE_OUTPUT_DIR   = "encoders/encoder_reptile_mpnet_v4"
+    CONTRASTIVE_CEB_PATH = "encoders/adaptsteer_c"
+    ORACLE_PATH          = "encoders/adaptsteer_oracle"           # CEB+JOB reference
+    REPTILE_OUTPUT_DIR   = "encoders/adaptsteer_r"
 
     # ── Task setup ───────────────────────────────────────────
     N_TASKS              = 50    # split CEB into 50 sub-tasks
@@ -122,7 +122,7 @@ print("\nChecking model files...")
 if not os.path.isdir(cfg.CONTRASTIVE_CEB_PATH):
     print(f"❌ Base model not found: {cfg.CONTRASTIVE_CEB_PATH}/")
     print("   Run contrastive training first!")
-    print("   Expected: encoders/encoder_all-mpnet-base-v2_v1/")
+    print("   Expected: encoders/adaptsteer_c/")
     exit(1)
 
 if not os.path.isdir(cfg.ORACLE_PATH):
@@ -597,8 +597,8 @@ print(f"  {cfg.REPTILE_OUTPUT_DIR}/  ← meta-trained encoder")
 print(f"  reptile_v3_loss_log.csv    ← training loss history")
 print()
 print("Model inventory:")
-print(f"  encoders/encoder_all-mpnet-base-v2_v1/  → contrastive baseline")
-print(f"  encoders/encoder_reptile_mpnet_v4/       → meta-trained (this run)")
+print(f"  encoders/adaptsteer_c/  → contrastive baseline")
+print(f"  encoders/adaptsteer_r/       → meta-trained (this run)")
 print(f"  adasteer_encoder/                        → oracle (CEB+JOB)")
 print()
 print("Next step — run evaluation:")

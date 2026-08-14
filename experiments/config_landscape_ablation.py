@@ -29,6 +29,7 @@ Outputs:
   results/exp2_config_landscape_figure.pdf / .png
 """
 
+import ast
 import os
 import warnings
 import numpy as np
@@ -57,7 +58,7 @@ K_FOLDS       = 10
 TRAIN_SIZE    = 0.8
 THRESHOLD     = 0.5
 DEVICE        = "cuda"
-ENCODER_PATH  = "encoders/encoder_all-mpnet-base-v2_v1"  # AdaSteer-C
+ENCODER_PATH  = "encoders/adaptsteer_c"  # AdaSteer-C
 
 H_SIZES = [2, 4, 8, 16, 32, 47]
 
@@ -76,9 +77,9 @@ print(f"H sizes tested : {H_SIZES}")
 
 def load_and_prepare():
     job = pd.read_csv("data/job.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     ceb = pd.read_csv("data/ceb.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     data = pd.concat([job, ceb]).reset_index(drop=True)
     data["mean_runtime"] = data["runtime_list"].apply(np.mean)
     data["sql"] = data["sql"].apply(lambda x: x.strip("\n"))

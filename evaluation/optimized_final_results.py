@@ -43,6 +43,7 @@ results_optimized/
 ============================================================
 """
 
+import ast
 import os
 import sys
 import time
@@ -105,9 +106,9 @@ class Config:
     CEB_PATH = "./data/ceb.csv"
 
     ENCODERS = {
-        "Adaptsteer-C": "encoders/encoder_all-mpnet-base-v2_v1",
-        "Adaptsteer-R": "encoders/encoder_reptile_mpnet_v4",
-        "Adaptsteer-O": "Adaptsteer_encoder",
+        "Adaptsteer-C": "encoders/adaptsteer_c",
+        "Adaptsteer-R": "encoders/adaptsteer_r",
+        "Adaptsteer-O": "encoders/adaptsteer_oracle",
     }
 
     LLMSTEER         = {"workload_sum": 2547.7, "p90": 5.7}
@@ -173,9 +174,9 @@ print(f"  [OPT-5] SVC hyperparameter sweep         ({len(cfg.SVC_GRID)} configs)
 banner("[1/8] Loading data")
 
 job_df = pd.read_csv(cfg.JOB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 ceb_df = pd.read_csv(cfg.CEB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 data = pd.concat([job_df, ceb_df]).reset_index(drop=True)
 data["mean_runtime"] = data["runtime_list"].apply(np.mean)
 data["sd_runtime"]   = data["runtime_list"].apply(np.std)

@@ -1,40 +1,42 @@
 """
 steering_pipeline.py
 ====================
-Main AdaptSteer inference pipeline.
+Embedding-quality diagnostic: base vs. fine-tuned encoder similarity.
 
-Encodes an incoming SQL query with the fine-tuned sentence-transformer
-encoder, retrieves nearest-neighbour training queries, runs the SVC-120-S
-binary classifier, and returns the recommended hint configuration
-(PostgreSQL default or the learned alternative).
+For each encoder family (base pretrained model and its fine-tuned
+AdaptSteer counterpart), embeds a query, an alias-renamed paraphrase of
+that query, and an unrelated query, then reports cosine similarity to
+both. This is a diagnostic sanity check on representation quality
+(does fine-tuning pull semantically-equivalent queries together and
+push unrelated ones apart), not the deployed binary/multi-action
+steering pipeline -- that logic lives in src/pipeline_utils.py
+(run_with_encoder) and is exercised end-to-end by the scripts under
+evaluation/ and experiments/.
 
-The pipeline is designed for online use: typical latency < 13 ms per
-query on a single GPU (see experiments/exp6_inference_efficiency.py).
+FIXED (camera-ready audit): this docstring previously described a
+different, unimplemented pipeline ("SVC-120-S binary classifier...
+recommended hint configuration... < 13 ms per query... python
+steering_pipeline.py --benchmark ...") that does not match this file's
+actual __main__ behavior (run_embedding_quality_analysis(), the
+similarity comparison described above). The module also previously
+imported three modules not present in this package (`venv.logger` --
+an accidental IDE auto-import, never used; `connectors.connector` and
+`model_fintune` -- both dead references to files that only exist in an
+internal, unpublished workspace), which raised ImportError immediately
+on any attempt to run or import this file. All three were unused
+outside of commented-out code and have been removed; nothing else in
+this file changes.
 
 Usage:
-    python steering_pipeline.py --benchmark benchmark/queries/job
+    python steering_pipeline.py
 """
 import os
 import re
-import sys
-from venv import logger
-
-from matplotlib import pyplot as plt
 import numpy as np
-from sklearn.manifold import TSNE
 import torch
-# from autosteer.dp_exploration import explore_optimizer_configs
-# from connectors import mysql_connector,postgres_connector
-# from autosteer.query_span import run_get_query_span
-import connectors.connector
 from typing import Type
 import pandas as pd
-from openai import OpenAI
-from model_fintune  import tune_all_models
-benchmark_pathimdb = "benchmark/queries/job"  # Hardcoded path
-from sentence_transformers import SentenceTransformer, InputExample, losses, util
-from torch.utils.data import DataLoader
-import pandas as pd
+from sentence_transformers import SentenceTransformer, util
 
 
 # def approx_query_span_and_run(connector, benchmark: str, query: str):
@@ -237,6 +239,22 @@ def run_embedding_quality_analysis():
                         "path": full_path,
                         "dir_name": name,
                     }
+
+    if not selected_finetuned:
+        # FIXED (camera-ready audit): model_roots ("all_models",
+        # "stage1_added_models") is a directory layout from an earlier,
+        # unpublished development stage; the shipped package's fine-tuned
+        # encoders live at encoders/adaptsteer_c and encoders/adaptsteer_r
+        # instead, under a different naming convention this discovery loop
+        # does not parse. Rather than guess at a mapping, fail with a clear
+        # message instead of crashing on an empty-DataFrame sort_values().
+        print(f"No fine-tuned model directories found under {model_roots}. "
+              f"This diagnostic expects the internal all_models/ or "
+              f"stage1_added_models/ layout; the shipped encoders "
+              f"(encoders/adaptsteer_c, encoders/adaptsteer_r) are not "
+              f"discovered by this loop. Skipping.")
+        return pd.DataFrame(columns=["family", "variant", "model", "model_ref",
+                                      "sim_sql1_sql2", "sim_sql1_sql3"])
 
     results = []
 

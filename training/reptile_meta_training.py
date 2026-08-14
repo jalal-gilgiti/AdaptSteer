@@ -2,6 +2,16 @@
 # AdaSteer — Stage 3: Reptile Meta-Learning
 # ============================================================
 #
+# KNOWN ISSUE (camera-ready audit): this script calls
+# SentenceTransformer.encode() inside the training loop, which runs under
+# torch.no_grad() in sentence-transformers>=3.0 -- loss.backward() raises
+# RuntimeError on the first training step under the pinned requirements.txt
+# version. This script did not produce the encoder or any result reported
+# in the paper. Use training/reptile_ceb_to_job_final.py instead, which
+# implements the same method with a working gradient-flow pattern
+# (encode_with_grad()) and is what actually produced encoders/adaptsteer_r/.
+# Kept here for reference only.
+#
 # WHAT THIS FILE DOES:
 #
 #   Takes the fine-tuned encoder from Stage 2
@@ -59,8 +69,14 @@ class Config:
     # ── Paths ────────────────────────────────────────────────
     CEB_PATH          = "stage1_triplets_CEB.csv"
     JOB_PATH          = "stage1_triplets_JOB.csv"
-    STAGE2_MODEL_PATH = "adasteer_encoder"       # your Stage 2 output
-    OUTPUT_DIR        = "adasteer_reptile"        # where to save this model
+    STAGE2_MODEL_PATH = "encoders/adaptsteer_c"  # AdaptSteer-C encoder to meta-train from
+    OUTPUT_DIR        = "encoders/adaptsteer_r"  # where to save this model
+    # FIXED (camera-ready audit): both were bare, undocumented paths
+    # ("adasteer_encoder", "adasteer_reptile"). training/README.md documents
+    # this script as requiring encoders/adaptsteer_c/ as input and (via
+    # reptile_ceb_to_job_final.py) producing encoders/adaptsteer_r/ as
+    # output -- both now match, so this script chains correctly with
+    # contrastive_encoder_training.py's (also fixed) output path.
 
     # ── Task Setup ───────────────────────────────────────────
     # We split CEB into N_TASKS sub-tasks for meta-training

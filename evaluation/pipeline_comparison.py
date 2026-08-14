@@ -26,6 +26,7 @@
 #   results/llmsteer_comparison_figure.pdf
 # ============================================================
 
+import ast
 import os
 import warnings
 import numpy as np
@@ -66,9 +67,9 @@ class Config:
 
     # ── Encoder paths ────────────────────────────────────────
     ENCODERS = {
-        "Adaptsteer-Contrastive": "encoders/encoder_all-mpnet-base-v2_v1",
-        "Adaptsteer-Reptile"    : "encoders/encoder_reptile_mpnet_v4",
-        "Optimal"     : "Adaptsteer_encoder",
+        "Adaptsteer-Contrastive": "encoders/adaptsteer_c",
+        "Adaptsteer-Reptile"    : "encoders/adaptsteer_r",
+        "Optimal"     : "encoders/adaptsteer_oracle",
     }
 
     # ── LLMSteer published results (from paper) ──────────────
@@ -142,9 +143,9 @@ print("=" * 60)
 print("\nLoading data...")
 
 job_df = pd.read_csv(cfg.JOB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 ceb_df = pd.read_csv(cfg.CEB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 
 # LLMSteer combines both — we do the same for fair comparison
 data = pd.concat([job_df, ceb_df]).reset_index(drop=True)
@@ -612,4 +613,25 @@ ax1.set_ylabel("Total Workload Latency (s)", fontsize=11)
 ax1.set_title("Workload Sum Comparison", fontsize=12)
 ax1.grid(axis="y", alpha=0.4)
 ax1.spines["top"].set_visible(False)
-ax1.sp
+ax1.spines["right"].set_visible(False)
+
+# p90 tail latency
+ax2.bar(x, comparison_df["p90"],
+        yerr   = comparison_df["p90_std"],
+        color  = colors[:len(methods)],
+        alpha  = 0.85,
+        width  = 0.6)
+ax2.set_xticks(x)
+ax2.set_xticklabels(methods, rotation=15, ha="right", fontsize=9)
+ax2.set_ylabel("P90 Tail Latency (s)", fontsize=11)
+ax2.set_title("P90 Latency Comparison", fontsize=12)
+ax2.grid(axis="y", alpha=0.4)
+ax2.spines["top"].set_visible(False)
+ax2.spines["right"].set_visible(False)
+
+fig.suptitle("AdaptSteer vs. LLMSteer -- Binary Steering Comparison", fontsize=13, fontweight="bold")
+plt.tight_layout()
+plt.savefig("results/llmsteer_comparison_figure.pdf", bbox_inches="tight")
+plt.savefig("results/llmsteer_comparison_figure.png", dpi=150, bbox_inches="tight")
+print("Saved: results/llmsteer_comparison_figure.pdf")
+print("Saved: results/llmsteer_comparison_figure.png")

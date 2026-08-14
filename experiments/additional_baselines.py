@@ -213,10 +213,10 @@ ENCODER_R_PATH = None
 
 # Find best available encoders
 for p in ["adasteer_encoder", "contrastive_mpnet_stage1",
-          "encoders/encoder_all-mpnet-base-v2_v1"]:
+          "encoders/adaptsteer_c"]:
     if os.path.exists(p) and ENCODER_C_PATH is None:
         ENCODER_C_PATH = p
-for p in ["encoders/encoder_reptile_mpnet_v4", "encoders/encoder_reptile_mpnet_v3",
+for p in ["encoders/adaptsteer_r", "encoders/adaptsteer_r",
           "reptile_all-MiniLM-L12-v2"]:
     if os.path.exists(p) and ENCODER_R_PATH is None:
         ENCODER_R_PATH = p

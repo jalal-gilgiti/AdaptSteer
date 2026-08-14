@@ -23,6 +23,7 @@
 #   GBC-raw-False     — GBC on full 768-dim
 # ============================================================
 
+import ast
 import os
 import warnings
 import numpy as np
@@ -59,9 +60,9 @@ class Config:
     CEB_PATH = "./data/ceb.csv"
 
     ENCODERS = {
-        "AdaSteer-Contrastive": "encoders/encoder_all-mpnet-base-v2_v1",
-        "AdaSteer-Reptile"    : "encoders/encoder_reptile_mpnet_v4",
-        "AdaSteer-Oracle"     : "adasteer_encoder",
+        "AdaSteer-Contrastive": "encoders/adaptsteer_c",
+        "AdaSteer-Reptile"    : "encoders/adaptsteer_r",
+        "AdaSteer-Oracle"     : "encoders/adaptsteer_oracle",
     }
 
     LLMSTEER_PUBLISHED = {
@@ -146,9 +147,9 @@ print("=" * 65)
 print("\nLoading data...")
 
 job_df = pd.read_csv(cfg.JOB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 ceb_df = pd.read_csv(cfg.CEB_PATH,
-                     converters={"hint_list": eval, "runtime_list": eval})
+                     converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 
 data = pd.concat([job_df, ceb_df]).reset_index(drop=True)
 data["mean_runtime"] = data["runtime_list"].apply(np.mean)

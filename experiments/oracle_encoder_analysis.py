@@ -46,9 +46,9 @@ warnings.filterwarnings("ignore")
 os.makedirs("results_v3", exist_ok=True)
 
 # ── Config ────────────────────────────────────────────────────────────────────
-CONTRASTIVE_PATH = "encoders/encoder_all-mpnet-base-v2_v1"
-REPTILE_PATH     = "encoders/encoder_reptile_mpnet_v4"
-ORACLE_PATH      = "adasteer_encoder"
+CONTRASTIVE_PATH = "encoders/adaptsteer_c"
+REPTILE_PATH     = "encoders/adaptsteer_r"
+ORACLE_PATH      = "encoders/adaptsteer_oracle"
 JOB_DATA         = "data/job.csv"
 CEB_DATA         = "data/ceb.csv"
 DEVICE           = "cuda" if torch.cuda.is_available() else "cpu"
@@ -64,8 +64,8 @@ print("=" * 64)
 
 # ── Load queries ──────────────────────────────────────────────────────────────
 print("\n[1/5] Loading queries...")
-job_df = pd.read_csv(JOB_DATA, converters={"hint_list": eval, "runtime_list": eval})
-ceb_df = pd.read_csv(CEB_DATA, converters={"hint_list": eval, "runtime_list": eval})
+job_df = pd.read_csv(JOB_DATA, converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
+ceb_df = pd.read_csv(CEB_DATA, converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 
 job_sqls = job_df["sql"].drop_duplicates().tolist()
 ceb_sqls = ceb_df["sql"].drop_duplicates().tolist()

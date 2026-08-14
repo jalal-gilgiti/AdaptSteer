@@ -17,6 +17,7 @@ Outputs:
   results/exp6_efficiency_figure.pdf / .png
 """
 
+import ast
 import os
 import time
 import warnings
@@ -35,8 +36,8 @@ os.makedirs("results", exist_ok=True)
 # ── Config ────────────────────────────────────────────────────────────────────
 ENCODERS = {
     "all-mpnet-base-v2\n(off-the-shelf)": "sentence-transformers/all-mpnet-base-v2",
-    "AdaSteer-C":                          "encoders/encoder_all-mpnet-base-v2_v1",
-    "AdaSteer-R":                          "encoders/encoder_reptile_mpnet_v4",
+    "AdaSteer-C":                          "encoders/adaptsteer_c",
+    "AdaSteer-R":                          "encoders/adaptsteer_r",
 }
 WARMUP_QUERIES    = 20
 MEASURE_QUERIES   = 500
@@ -53,11 +54,9 @@ print("=" * 65)
 
 print("Loading sample queries...")
 try:
-    df = pd.read_csv("data/job.csv", converters={"hint_list": eval,
-                                                   "runtime_list": eval})
+    df = pd.read_csv("data/job.csv", converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 except FileNotFoundError:
-    df = pd.read_csv("data/ceb.csv", converters={"hint_list": eval,
-                                                   "runtime_list": eval})
+    df = pd.read_csv("data/ceb.csv", converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 
 df   = df.drop_duplicates(subset="sql").reset_index(drop=True)
 sqls = df["sql"].str.strip("\n").tolist()

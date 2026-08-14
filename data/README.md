@@ -1,13 +1,22 @@
-# AdaptSteer — Triplet Datasets
+# AdaptSteer — Datasets
 
-Pre-built contrastive triplets used to train the AdaptSteer-C and AdaptSteer-R encoders.
+Pre-built contrastive triplets used to train the AdaptSteer-C and AdaptSteer-R encoders,
+plus the raw per-(query, configuration) execution logs those triplets (and every
+experiment/evaluation script in `experiments/` and `evaluation/`) are derived from.
 
 ## Files
 
 | File | Workload | Rows | Size | Description |
 |------|----------|------|------|-------------|
-| `triplets_JOB.csv` | JOB | 3,320 | 1.6 MB | Join Order Benchmark triplets |
-| `triplets_CEB.csv` | CEB | 71,002 | 76 MB | Cardinality Estimation Benchmark triplets |
+| `triplets_JOB.csv` | JOB | 1,660 | 1.6 MB | Join Order Benchmark contrastive triplets (derived from `job.csv`) |
+| `triplets_CEB.csv` | CEB | 71,002 | 76 MB | Cardinality Estimation Benchmark contrastive triplets (derived from `ceb.csv`) |
+| `job.csv` | JOB | 1,913 | 16 MB | Raw execution log: one row per (query, measured configuration), 5 repeated timing runs each, across 113 unique queries and 49 hint configurations |
+| `ceb.csv` | CEB | 79,493 | 787 MB | Raw execution log: same schema as `job.csv`, across 3,133 unique queries |
+
+`job.csv`/`ceb.csv` columns: `filename`, `sql`, `hint_list` (the hint-configuration
+index/indices this row's plan corresponds to), `runtime_list` (5 repeated execution
+times, seconds), `plan_tree` (PostgreSQL `EXPLAIN` plan JSON). Every script under
+`experiments/` and `evaluation/` reads these two files directly.
 
 ## Schema
 
@@ -23,14 +32,12 @@ Each row is one contrastive training triplet:
 
 ## How these were generated
 
-The triplets were built from raw PostgreSQL execution logs by `data_preparation.py`:
+The triplets were built from `job.csv`/`ceb.csv` by `data_preparation.py`:
 
 1. For each unique SQL query, all measured hint configurations are ranked by mean execution time.
 2. The fastest configuration becomes the **positive** example.
-3. The slowest configuration becomes the **negative** example.
+3. Configurations at least 10% slower than the positive (ε=0.10, matching the paper's stated threshold) become **negative** examples — not merely `time_diff > 0`; a config has to be a meaningfully worse choice, not just marginally slower.
 4. The SQL text is the shared **anchor**.
-
-Only triplets where `time_diff > 0` are retained.
 
 ## Usage
 

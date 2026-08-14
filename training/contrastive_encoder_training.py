@@ -33,7 +33,11 @@ class Config:
     # --- Paths ---
     CEB_PATH   = "stage1_triplets_CEB.csv"   # path to your CEB triplets
     JOB_PATH   = "stage1_triplets_JOB.csv"   # path to your JOB triplets
-    OUTPUT_DIR = "adasteer_encoder"           # where to save trained model
+    OUTPUT_DIR = "encoders/adaptsteer_c"      # where to save trained model
+    # FIXED (camera-ready audit): was "adasteer_encoder" (bare, undocumented
+    # path). training/README.md documents this script's output as
+    # encoders/adaptsteer_c/ -- this now matches, so the documented
+    # Quick-Start command actually produces the encoder it claims to.
 
     # --- Model ---
     BASE_MODEL = "sentence-transformers/all-mpnet-base-v2"  # pretrained model

@@ -12,7 +12,7 @@
 #   SVC(rbf, probability=True, class_weight dynamic)
 #
 # USES:
-#   - Existing Reptile encoder (encoders/encoder_reptile_mpnet_v4)
+#   - Existing Reptile encoder (encoders/adaptsteer_r)
 #   - data/job.csv, data/ceb.csv
 #
 # OUTPUT:
@@ -21,6 +21,7 @@
 #   results_v3/per_query_latencies_v3.csv   — per-query model vs default latencies
 # ============================================================
 
+import ast
 import os
 import sys
 import warnings
@@ -43,7 +44,7 @@ warnings.filterwarnings("ignore")
 os.makedirs("results_v3", exist_ok=True)
 
 # ── Config ────────────────────────────────────────────────────────────────────
-REPTILE_ENCODER  = "encoders/encoder_reptile_mpnet_v4"
+REPTILE_ENCODER  = "encoders/adaptsteer_r"
 JOB_PATH         = "data/job.csv"
 CEB_PATH         = "data/ceb.csv"
 BENCHMARK_IDX    = 0    # hint 0 = PostgreSQL default
@@ -68,8 +69,8 @@ print("=" * 64)
 
 # ── Data loading: exact replica of models/compare.py ─────────────────────────
 def load_and_merge():
-    job_df = pd.read_csv(JOB_PATH, converters={"hint_list": eval, "runtime_list": eval})
-    ceb_df = pd.read_csv(CEB_PATH, converters={"hint_list": eval, "runtime_list": eval})
+    job_df = pd.read_csv(JOB_PATH, converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
+    ceb_df = pd.read_csv(CEB_PATH, converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     df = pd.concat([job_df, ceb_df], ignore_index=True)
     # NOTE: do NOT drop_duplicates before groupby — different rows carry different
     # hint groups. The groupby collects ALL 49 hint measurements per query.

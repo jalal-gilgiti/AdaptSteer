@@ -10,13 +10,14 @@ are directly comparable.
 
 Encoders tested:
   MPNet-Raw    : sentence-transformers/all-mpnet-base-v2 (no training)
-  MPNet-Binary : encoders/encoder_mpnet_binary_supervised
-  AdaSteer-C   : encoders/encoder_all-mpnet-base-v2_v1
+  MPNet-Binary : encoders/mpnet_binary_supervised
+  AdaSteer-C   : encoders/adaptsteer_c
 
 K sizes: {2, 4, 8, 16}  (same as exp3b)
 Protocol: pairwise Condorcet ranking (same as exp3b)
 """
 
+import ast
 import os, warnings, gc, itertools
 import numpy as np, pandas as pd, torch
 import matplotlib; matplotlib.use("Agg")
@@ -39,8 +40,8 @@ K_SIZES = [2, 4, 8, 16]
 
 ENCODERS = {
     "MPNet-Raw":    "sentence-transformers/all-mpnet-base-v2",
-    "MPNet-Binary": "encoders/encoder_mpnet_binary_supervised",
-    "AdaSteer-C":   "encoders/encoder_all-mpnet-base-v2_v1",
+    "MPNet-Binary": "encoders/mpnet_binary_supervised",
+    "AdaSteer-C":   "encoders/adaptsteer_c",
 }
 
 if not torch.cuda.is_available():
@@ -52,8 +53,8 @@ print("=" * 65)
 print(f"GPU: {torch.cuda.get_device_name(0)}")
 
 # ── Data ──────────────────────────────────────────────────────────────────────
-job = pd.read_csv("data/job.csv", converters={"hint_list": eval, "runtime_list": eval})
-ceb = pd.read_csv("data/ceb.csv", converters={"hint_list": eval, "runtime_list": eval})
+job = pd.read_csv("data/job.csv", converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
+ceb = pd.read_csv("data/ceb.csv", converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
 data = pd.concat([job, ceb]).reset_index(drop=True)
 data["mean_runtime"] = data["runtime_list"].apply(np.mean)
 data["sql"] = data["sql"].apply(lambda x: x.strip("\n"))
@@ -96,10 +97,15 @@ def condorcet_predict(X_tr, X_te, hl_sub_tr, k_size):
 
 
 def run_encoder_for_k(embs, k_size, encoder_name):
-    # Reproduce same candidate set as exp3b for this k_size
-    rng2 = np.random.RandomState(RANDOM_SEED)  # fresh rng same seed
+    # Reproduce same candidate set as exp3b for this k_size.
+    # Deterministic by construction: hint 26 is always included, and the
+    # remaining slots are filled with the lowest-indexed alternatives in
+    # ascending order (all_alt_indices is already sorted).
+    # NOTE: an earlier version called rng2.shuffle(alts_pool[1:]), which
+    # shuffles a throwaway slice copy (Python slicing returns a new list) and
+    # has no effect on alts_pool -- removed as dead/misleading code. Output
+    # is unchanged, and this still matches exp3b's candidate sets exactly.
     alts_pool = [26] + [i for i in all_alt_indices if i != 26]
-    rng2.shuffle(alts_pool[1:])
     candidate_set = [BENCHMARK_IDX] + alts_pool[:k_size-1]
 
     hint_l_sub  = hint_l[:, candidate_set]

@@ -5,6 +5,7 @@ appnope==0.1.4
 asttokens==2.4.1
 ax-platform==0.4.0
 botorch==0.11.0
+catboost==1.2.8
 certifi==2024.6.2
 charset-normalizer==3.3.2
 comm==0.2.2
@@ -34,6 +35,7 @@ jupyter_client==8.6.2
 jupyter_core==5.7.2
 jupyterlab_widgets==3.0.11
 kiwisolver==1.4.5
+lightgbm==4.6.0
 linear-operator==0.5.1
 MarkupSafe==2.1.5
 matplotlib==3.9.0
@@ -73,8 +75,9 @@ regex==2024.5.15
 requests==2.32.3
 safetensors==0.4.3
 scikit-learn==1.5.0
-# scipy==1.13.1
+scipy==1.13.1
 seaborn==0.13.2
+sentence-transformers==3.0.1
 six==1.16.0
 skops==0.10.0
 sniffio==1.3.1

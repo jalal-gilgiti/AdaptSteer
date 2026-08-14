@@ -12,6 +12,7 @@ All encoders are HuggingFace-compatible and load directly with `SentenceTransfor
 | `adaptsteer_c/` | **AdaptSteer-C** | Contrastive TripletLoss on multi-config execution preferences | `all-mpnet-base-v2` |
 | `adaptsteer_r/` | **AdaptSteer-R** | Same contrastive training + Reptile meta-learning (JOB ↔ CEB episodes) | `all-mpnet-base-v2` |
 | `mpnet_binary_supervised/` | MPNet-Binary | TripletLoss on binary-only supervision (hint_0 vs hint_26 only) — ablation baseline | `all-mpnet-base-v2` |
+| `adaptsteer_oracle/` | AdaptSteer-Oracle / "AdaSteer-O" | An earlier contrastive-training checkpoint, used as a fixed comparison reference in the classifier/PCA and structural-feature ablations (`evaluation/optimized_final_results.py`, `evaluation/structural_features_ablation.py`, `experiments/oracle_encoder_analysis.py`, and related scripts). Not the headline AdaptSteer-C/R encoders. | `all-mpnet-base-v2` |
 
 ---
 

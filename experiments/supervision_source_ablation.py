@@ -16,6 +16,7 @@ Outputs:
   results/exp1_supervision_ablation_figure.pdf / .png
 """
 
+import ast
 import os
 import warnings
 import random
@@ -51,11 +52,11 @@ THRESHOLD      = 0.5
 DEVICE         = "cuda"
 
 ENCODERS = {
-    "AdaSteer-C": "encoders/encoder_all-mpnet-base-v2_v1",
-    "AdaSteer-R": "encoders/encoder_reptile_mpnet_v4",
+    "AdaSteer-C": "encoders/adaptsteer_c",
+    "AdaSteer-R": "encoders/adaptsteer_r",
 }
 MPNET_BASE     = "sentence-transformers/all-mpnet-base-v2"
-BINARY_SAVE    = "encoders/encoder_mpnet_binary_supervised"
+BINARY_SAVE    = "encoders/mpnet_binary_supervised"
 
 BINARY_FINETUNE_SAMPLES = 8000   # triplets for binary fine-tuning
 BINARY_EPOCHS           = 3
@@ -74,9 +75,9 @@ print(f"GPU: {torch.cuda.get_device_name(0)}")
 
 def load_data():
     job = pd.read_csv("data/job.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     ceb = pd.read_csv("data/ceb.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     data = pd.concat([job, ceb]).reset_index(drop=True)
     data["mean_runtime"] = data["runtime_list"].apply(np.mean)
     data["sql"] = data["sql"].apply(lambda x: x.strip("\n"))

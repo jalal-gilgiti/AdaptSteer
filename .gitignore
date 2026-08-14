@@ -32,6 +32,9 @@ env/
 .DS_Store
 Thumbs.db
 
+# ── Local tooling (not part of the research artifact) ─────────────────────────
+.claude/
+
 # ── Large raw embeddings (not part of submission) ────────────────────────────
 *.csv.gz
 query_embeddings.csv

@@ -35,9 +35,9 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 # ============================================================
 
 ENCODER_REGISTRY = {
-    "contrastive": "encoders/encoder_all-mpnet-base-v2_v1",
-    "reptile"    : "encoders/encoder_reptile_mpnet_v4",
-    "oracle"     : "adasteer_encoder",
+    "contrastive": "encoders/adaptsteer_c",
+    "reptile"    : "encoders/adaptsteer_r",
+    "oracle"     : "encoders/adaptsteer_oracle",
 }
 MODEL_REGISTRY = ENCODER_REGISTRY  # alias for backward compatibility
 
@@ -789,9 +789,9 @@ def summarize_results(model_cfgs: list) -> pd.DataFrame:
 
 # # ── All available encoders ───────────────────────────────────
 # MODEL_REGISTRY = {
-#     "contrastive" : "encoders/encoder_all-mpnet-base-v2_v1",
-#     "reptile"     : "encoders/encoder_reptile_mpnet_v4",
-#     "oracle"      : "adasteer_encoder",
+#     "contrastive" : "encoders/adaptsteer_c",
+#     "reptile"     : "encoders/adaptsteer_r",
+#     "oracle"      : "encoders/adaptsteer_oracle",
 # }
 
 # # ── Active model state ───────────────────────────────────────
@@ -866,9 +866,9 @@ def summarize_results(model_cfgs: list) -> pd.DataFrame:
 #     Switch the active embedding model.
 
 #     Usage:
-#         set_embedding_model("encoders/encoder_all-mpnet-base-v2_v1", "contrastive")
-#         set_embedding_model("encoders/encoder_reptile_mpnet_v4",      "reptile")
-#         set_embedding_model("adasteer_encoder",                        "oracle")
+#         set_embedding_model("encoders/adaptsteer_c", "contrastive")
+#         set_embedding_model("encoders/adaptsteer_r",      "reptile")
+#         set_embedding_model("encoders/adaptsteer_oracle",                        "oracle")
 
 #     Or use registry shortcut:
 #         set_embedding_model(MODEL_REGISTRY["reptile"], "reptile")
@@ -1252,7 +1252,7 @@ def summarize_results(model_cfgs: list) -> pd.DataFrame:
 # #############Finetuned model loading#############
 # print("🖥️ Device:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "❌ CPU only")
 
-# DEFAULT_EMBED_MODEL_PATH = "encoders/encoder_all-mpnet-base-v2_v1"  # ← use v4!
+# DEFAULT_EMBED_MODEL_PATH = "encoders/adaptsteer_c"  # ← use v4!
 # _embed_model_path = os.environ.get("EMBED_MODEL_PATH", DEFAULT_EMBED_MODEL_PATH)
 # model = None
 # tokenizer = None

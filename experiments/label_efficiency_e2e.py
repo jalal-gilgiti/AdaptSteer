@@ -29,6 +29,7 @@ Outputs
   figures/fig_fewshot_e2e.pdf  /  .png
 """
 
+import ast
 import os
 import warnings
 import random
@@ -67,8 +68,8 @@ SEEDS         = [42, 123, 999]   # seeds for K < full
 K_VALUES = [10, 20, 50, 100, 200, 500, "full"]
 
 ENCODERS = {
-    "AdaptSteer-C": "encoders/encoder_all-mpnet-base-v2_v1",
-    "AdaptSteer-R": "encoders/encoder_reptile_mpnet_v4",
+    "AdaptSteer-C": "encoders/adaptsteer_c",
+    "AdaptSteer-R": "encoders/adaptsteer_r",
     "MPNet-Raw":    "sentence-transformers/all-mpnet-base-v2",
 }
 
@@ -82,9 +83,9 @@ print("=" * 65)
 
 def load_data():
     job = pd.read_csv("data/job.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     ceb = pd.read_csv("data/ceb.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     data = pd.concat([job, ceb]).reset_index(drop=True)
     data["mean_runtime"] = data["runtime_list"].apply(np.mean)
     data["sql"] = data["sql"].str.strip("\n")

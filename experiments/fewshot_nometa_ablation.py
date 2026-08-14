@@ -28,7 +28,7 @@ from sentence_transformers import SentenceTransformer
 warnings.filterwarnings("ignore")
 os.makedirs("results_v3", exist_ok=True)
 
-CONTRASTIVE_PATH = "encoders/encoder_all-mpnet-base-v2_v1"
+CONTRASTIVE_PATH = "encoders/adaptsteer_c"
 JOB_TRIPLETS     = "stage1_triplets_JOB.csv"
 FEW_SHOT_SIZES   = [0, 5, 10, 20, 50]
 SEEDS            = [42, 123, 456, 789, 999]

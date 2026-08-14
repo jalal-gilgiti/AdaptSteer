@@ -21,6 +21,7 @@ Outputs:
   results/exp3b_pairwise_ranking_figure.pdf / .png
 """
 
+import ast
 import os
 import itertools
 import warnings
@@ -47,7 +48,7 @@ BENCHMARK_IDX = 0
 K_FOLDS       = 10
 TRAIN_SIZE    = 0.8
 DEVICE        = "cuda"
-ENCODER_PATH  = "encoders/encoder_all-mpnet-base-v2_v1"   # AdaSteer-C
+ENCODER_PATH  = "encoders/adaptsteer_c"   # AdaSteer-C
 
 K_SIZES = [2, 4, 8, 16]
 RANDOM_SEEDS_FOR_RANDOM_BASELINE = [0, 1, 2, 3, 4]
@@ -67,9 +68,9 @@ print(f"K sizes  : {K_SIZES}")
 
 def load_and_prepare():
     job = pd.read_csv("data/job.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     ceb = pd.read_csv("data/ceb.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     data = pd.concat([job, ceb]).reset_index(drop=True)
     data["mean_runtime"] = data["runtime_list"].apply(np.mean)
     data["sql"] = data["sql"].apply(lambda x: x.strip("\n"))
@@ -99,14 +100,22 @@ hint_l = torch.stack(model_df["mean_runtime"].apply(torch.Tensor).tolist())
 all_alt_indices = list(range(1, n_hints))
 
 
-# ── Candidate sets: identical sequence to Exp 3 ───────────────────────────────
-# Exp 3 uses a single global rng(RANDOM_SEED) and calls rng.shuffle once per K.
-# Reproduce that exact sequence here so the comparison is fair.
-rng_sets = np.random.RandomState(RANDOM_SEED)
+# ── Candidate sets ─────────────────────────────────────────────────────────
+# Deterministic by construction: hint 26 (the fixed canonical alternative) is
+# always included, and the remaining slots are filled with the lowest-indexed
+# alternatives in ascending order (all_alt_indices is already sorted, so no
+# shuffling is performed). This matches the exact candidate sets used to
+# produce the results reported in the paper (Table: tab:multiaction).
+# NOTE: an earlier version of this code called rng.shuffle(alts_pool[1:]),
+# intending to randomize the alternative pool. Because Python slicing
+# (alts_pool[1:]) returns a new list, that call shuffled a throwaway copy and
+# had no effect on alts_pool -- the sequence was already deterministic in
+# every run that produced the paper's numbers. That dead, misleading call has
+# been removed; the candidate-set construction below is unchanged in effect
+# and reproduces identical output.
 CANDIDATE_SETS = {}
 for k in K_SIZES:
     alts_pool = [26] + [i for i in all_alt_indices if i != 26]
-    rng_sets.shuffle(alts_pool[1:])
     CANDIDATE_SETS[k] = [BENCHMARK_IDX] + alts_pool[: k - 1]
 print(f"\nCandidate sets (same as Exp 3):")
 for k, cs in CANDIDATE_SETS.items():

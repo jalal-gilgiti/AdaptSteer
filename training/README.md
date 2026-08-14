@@ -36,15 +36,15 @@ python training/contrastive_encoder_training.py
 
 | Script | Purpose |
 |--------|---------|
-| `reptile_meta_training.py` | **Main script.** Applies Reptile across JOB and CEB task episodes starting from the AdaptSteer-C encoder. Saves `encoders/encoder_reptile_mpnet_v4/`. |
-| `reptile_ceb_to_job.py` | Cross-workload Reptile: trains on CEB sub-tasks, held-out JOB for evaluation (v2 settings). |
-| `reptile_ceb_to_job_final.py` | **Canonical CEB→JOB script** (v3 settings: 3 inner steps, 50 tasks). Produces `encoders/adaptsteer_r/` (the final encoder used in the paper). |
+| `reptile_ceb_to_job_final.py` | **Canonical script — use this one.** (v3 settings: 3 inner steps, 50 tasks). Produces `encoders/adaptsteer_r/`, the exact encoder used to produce the paper's results. |
+| `reptile_ceb_to_job.py` | Cross-workload Reptile: trains on CEB sub-tasks, held-out JOB for evaluation (v2 settings, superseded by `reptile_ceb_to_job_final.py`). |
+| `reptile_meta_training.py` | Earlier variant. **Known issue:** calls `SentenceTransformer.encode()` inside the training loop, which runs under `torch.no_grad()` in `sentence-transformers>=3.0` — this raises a `RuntimeError` on the first backward pass and the script cannot currently train. Not used to produce any reported result; kept for reference only. Use `reptile_ceb_to_job_final.py` instead, which implements the same method with a working gradient-flow pattern (see its `encode_with_grad()`). |
 
 **Quick start — AdaptSteer-R:**
 
 ```bash
 # Requires AdaptSteer-C encoder at encoders/adaptsteer_c/
-python training/reptile_meta_training.py
+python training/reptile_ceb_to_job_final.py
 ```
 
 ---

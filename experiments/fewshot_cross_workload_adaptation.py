@@ -42,8 +42,8 @@ warnings.filterwarnings("ignore")
 os.makedirs("results_v3", exist_ok=True)
 
 # ── Config ────────────────────────────────────────────────────────────────────
-CONTRASTIVE_PATH = "encoders/encoder_all-mpnet-base-v2_v1"
-REPTILE_PATH     = "encoders/encoder_reptile_mpnet_v4"
+CONTRASTIVE_PATH = "encoders/adaptsteer_c"
+REPTILE_PATH     = "encoders/adaptsteer_r"
 JOB_TRIPLETS     = "stage1_triplets_JOB.csv"
 JOB_DATA         = "data/job.csv"
 CEB_DATA         = "data/ceb.csv"

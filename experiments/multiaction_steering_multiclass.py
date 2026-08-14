@@ -22,6 +22,7 @@ Outputs:
   results/exp3_multiaction_steering_figure.pdf / .png
 """
 
+import ast
 import os
 import warnings
 import numpy as np
@@ -49,7 +50,7 @@ BENCHMARK_IDX = 0
 K_FOLDS       = 10
 TRAIN_SIZE    = 0.8
 DEVICE        = "cuda"
-ENCODER_PATH  = "encoders/encoder_all-mpnet-base-v2_v1"   # AdaSteer-C
+ENCODER_PATH  = "encoders/adaptsteer_c"   # AdaSteer-C
 
 K_SIZES = [2, 4, 8, 16]
 RANDOM_SEEDS_FOR_RANDOM_BASELINE = [0, 1, 2, 3, 4]
@@ -69,9 +70,9 @@ print(f"K sizes  : {K_SIZES}")
 
 def load_and_prepare():
     job = pd.read_csv("data/job.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     ceb = pd.read_csv("data/ceb.csv",
-                      converters={"hint_list": eval, "runtime_list": eval})
+                      converters={"hint_list": ast.literal_eval, "runtime_list": ast.literal_eval})
     data = pd.concat([job, ceb]).reset_index(drop=True)
     data["mean_runtime"] = data["runtime_list"].apply(np.mean)
     data["sql"] = data["sql"].apply(lambda x: x.strip("\n"))
@@ -128,10 +129,15 @@ def run_for_k(k_size):
     Select k_size hint indices (always include hint-0 as the default option).
     Train a k_size-class SVC and measure workload vs baselines.
     """
-    # Candidate set: default (0) + k_size-1 alternatives
-    # Include hint-26 as a known informative alternative
+    # Candidate set: default (0) + k_size-1 alternatives.
+    # Deterministic by construction: hint 26 is always included, and the
+    # remaining slots are filled with the lowest-indexed alternatives in
+    # ascending order (all_alt_indices is already sorted).
+    # NOTE: an earlier version called rng.shuffle(alts_pool[1:]), which
+    # shuffles a throwaway slice copy (Python slicing returns a new list) and
+    # has no effect on alts_pool -- removed as dead/misleading code. Output
+    # is unchanged.
     alts_pool = [26] + [i for i in all_alt_indices if i != 26]
-    rng.shuffle(alts_pool[1:])
     candidate_set = [BENCHMARK_IDX] + alts_pool[: k_size - 1]
     # candidate_set[i] → global hint index
 

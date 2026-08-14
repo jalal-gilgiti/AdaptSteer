@@ -30,9 +30,9 @@ class Config:
     JOB_PATH             = "stage1_triplets_JOB.csv"
 
     # ── UPDATED PATHS (v3 models) ─────────────────────────────
-    CONTRASTIVE_CEB_PATH = "encoders/encoder_all-mpnet-base-v2_v1"
-    REPTILE_PATH         = "encoders/encoder_reptile_mpnet_v4"
-    ORACLE_PATH          = "Adaptsteer_encoder"
+    CONTRASTIVE_CEB_PATH = "encoders/adaptsteer_c"
+    REPTILE_PATH         = "encoders/adaptsteer_r"
+    ORACLE_PATH          = "encoders/adaptsteer_oracle"
 
     # ── Few-shot settings ─────────────────────────────────────
     FEW_SHOT_SIZES       = [0, 5, 10, 20, 50]
